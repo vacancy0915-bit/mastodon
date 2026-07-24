@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class Api::V1::Timelines::HomeController < Api::V1::Timelines::BaseController
-  include AsyncRefreshesConcern
-
   before_action -> { doorkeeper_authorize! :read, :'read:statuses' }
   before_action :require_user!
 
@@ -14,12 +12,9 @@ class Api::V1::Timelines::HomeController < Api::V1::Timelines::BaseController
       @relationships = StatusRelationshipsPresenter.new(@statuses, current_user&.account_id)
     end
 
-    add_async_refresh_header(account_home_feed.async_refresh, retry_seconds: 5)
-
     render json: @statuses,
            each_serializer: REST::StatusSerializer,
-           relationships: @relationships,
-           status: account_home_feed.regenerating? ? 206 : 200
+           relationships: @relationships
   end
 
   private
@@ -33,16 +28,13 @@ class Api::V1::Timelines::HomeController < Api::V1::Timelines::BaseController
   end
 
   def home_statuses
-    account_home_feed.get(
-      limit_param(DEFAULT_STATUSES_LIMIT),
-      params[:max_id],
-      params[:since_id],
-      params[:min_id]
-    ).select { |status| Permission::PermissionCheckService.call(current_account, status.account, :view) && status.visible_to?(current_account) }
-  end
+    allowed = Permission::AllowedResourcesQuery.new(current_account)
+    statuses = Status.where(account_id: allowed.account_ids).or(Status.where(id: allowed.status_ids))
+    statuses = statuses.where(Status.arel_table[:id].lt(params[:max_id])) if params[:max_id].present?
+    statuses = statuses.where(Status.arel_table[:id].gt(params[:since_id])) if params[:since_id].present?
+    statuses = statuses.where(Status.arel_table[:id].gt(params[:min_id])) if params[:min_id].present?
 
-  def account_home_feed
-    HomeFeed.new(current_account)
+    statuses.recent.limit(limit_param(DEFAULT_STATUSES_LIMIT) * 2).select { |status| status.visible_to?(current_account) }.first(limit_param(DEFAULT_STATUSES_LIMIT))
   end
 
   def next_path

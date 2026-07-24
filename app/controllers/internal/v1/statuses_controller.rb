@@ -34,7 +34,8 @@ class Internal::V1::StatusesController < Api::BaseController
 
   def set_thread
     @thread = Status.find(params.require(:in_reply_to_id))
-    raise ActiveRecord::RecordNotFound unless @thread.visible_to?(@ai_account)
+    allowed = @thread.private_world? ? Permission::PermissionCheckService.call(@ai_account, @thread, :comment) : @thread.visible_to?(@ai_account)
+    raise ActiveRecord::RecordNotFound unless allowed
   end
 
   def publish(thread: nil)

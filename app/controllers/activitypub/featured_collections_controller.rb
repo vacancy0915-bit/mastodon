@@ -10,6 +10,7 @@ class ActivityPub::FeaturedCollectionsController < ApplicationController
   vary_by -> { public_fetch_mode? ? 'Accept, Accept-Language, Cookie' : 'Accept, Accept-Language, Cookie, Signature' }
 
   before_action :require_account_signature!, if: -> { authorized_fetch_mode? }
+  before_action :reject_federation!
   before_action :set_collections
 
   skip_around_action :set_locale
@@ -29,6 +30,10 @@ class ActivityPub::FeaturedCollectionsController < ApplicationController
   end
 
   private
+
+  def reject_federation!
+    head :not_found if ENV.fetch('DISABLE_FEDERATION', 'true') == 'true'
+  end
 
   def set_collections
     authorize @account, :index_collections?

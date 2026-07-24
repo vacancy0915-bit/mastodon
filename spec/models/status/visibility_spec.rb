@@ -7,14 +7,14 @@ RSpec.describe Status::Visibility do
     context 'when status is a reblog' do
       subject { Fabricate.build :status, reblog: Fabricate(:status) }
 
-      it { is_expected.to allow_values('public', 'unlisted', 'private').for(:visibility) }
+      it { is_expected.to allow_values('public', 'unlisted', 'private', 'private_world').for(:visibility) }
       it { is_expected.to_not allow_values('direct', 'limited').for(:visibility) }
     end
 
     context 'when status is not reblog' do
       subject { Fabricate.build :status, reblog_of_id: nil }
 
-      it { is_expected.to allow_values('public', 'unlisted', 'private', 'direct', 'limited').for(:visibility) }
+      it { is_expected.to allow_values('public', 'unlisted', 'private', 'direct', 'limited', 'private_world').for(:visibility) }
     end
   end
 
@@ -22,6 +22,7 @@ RSpec.describe Status::Visibility do
     let!(:direct_status) { Fabricate :status, visibility: :direct }
     let!(:limited_status) { Fabricate :status, visibility: :limited }
     let!(:private_status) { Fabricate :status, visibility: :private }
+    let!(:private_world_status) { Fabricate :status, visibility: :private_world }
     let!(:public_status) { Fabricate :status, visibility: :public }
     let!(:unlisted_status) { Fabricate :status, visibility: :unlisted }
 
@@ -35,6 +36,7 @@ RSpec.describe Status::Visibility do
           )
           .and not_include(direct_status)
           .and not_include(limited_status)
+          .and not_include(private_world_status)
       end
     end
 
@@ -48,6 +50,7 @@ RSpec.describe Status::Visibility do
           .and not_include(private_status)
           .and not_include(direct_status)
           .and not_include(limited_status)
+          .and not_include(private_world_status)
       end
     end
 
@@ -57,6 +60,7 @@ RSpec.describe Status::Visibility do
           .to include(
             limited_status,
             private_status,
+            private_world_status,
             public_status,
             unlisted_status
           )
@@ -110,7 +114,7 @@ RSpec.describe Status::Visibility do
   describe '.selectable_visibilities' do
     it 'returns options available for default privacy selection' do
       expect(Status.selectable_visibilities)
-        .to match(%w(public unlisted private))
+        .to match(%w(public unlisted private private_world))
     end
   end
 

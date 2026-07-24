@@ -89,7 +89,9 @@ class Api::V1::AccountsController < Api::BaseController
   end
 
   def set_accounts
-    @accounts = Account.where(id: account_ids).without_unapproved
+    @accounts = Account.where(id: account_ids).without_unapproved.select do |account|
+      Permission::PermissionCheckService.call(current_account, account, :view)
+    end
   end
 
   def check_account_approval

@@ -106,6 +106,9 @@ class Api::V1::StatusesController < Api::BaseController
   def set_thread
     @thread = Status.find(status_params[:in_reply_to_id]) if status_params[:in_reply_to_id].present?
     authorize(@thread, :show?) if @thread.present?
+    if @thread&.private_world? && !Permission::PermissionCheckService.call(current_account, @thread, :comment)
+      raise Mastodon::NotPermittedError
+    end
   rescue ActiveRecord::RecordNotFound, Mastodon::NotPermittedError
     render json: { error: I18n.t('statuses.errors.in_reply_not_found') }, status: 404
   end
