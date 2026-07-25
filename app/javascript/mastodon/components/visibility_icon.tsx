@@ -4,6 +4,7 @@ import AlternateEmailIcon from '@/material-icons/400-24px/alternate_email.svg?re
 import LockIcon from '@/material-icons/400-24px/lock.svg?react';
 import PublicIcon from '@/material-icons/400-24px/public.svg?react';
 import QuietTimeIcon from '@/material-icons/400-24px/quiet_time.svg?react';
+import SmartToyIcon from '@/material-icons/400-24px/smart_toy.svg?react';
 import type { StatusVisibility } from 'mastodon/models/status';
 
 import { Icon } from './icon';
@@ -17,6 +18,10 @@ const messages = defineMessages({
   private_short: {
     id: 'privacy.private.short',
     defaultMessage: 'Followers',
+  },
+  private_world_short: {
+    id: 'privacy.private_world.short',
+    defaultMessage: 'Private world',
   },
   direct_short: {
     id: 'privacy.direct.short',
@@ -44,6 +49,11 @@ export const VisibilityIcon: React.FC<{ visibility: StatusVisibility }> = ({
       icon: 'lock',
       iconComponent: LockIcon,
       text: intl.formatMessage(messages.private_short),
+    },
+    private_world: {
+      icon: 'robot',
+      iconComponent: SmartToyIcon,
+      text: intl.formatMessage(messages.private_world_short),
     },
     direct: {
       icon: 'at',

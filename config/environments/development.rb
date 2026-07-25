@@ -90,7 +90,14 @@ Rails.application.configure do
   # If using a Heroku, Vagrant or generic remote development environment,
   # use letter_opener_web, accessible at  /letter_opener.
   # Otherwise, use letter_opener, which launches a browser window to view sent mail.
-  config.action_mailer.delivery_method = ENV['HEROKU'] || ENV['VAGRANT'] || ENV['REMOTE_DEV'] ? :letter_opener_web : :letter_opener
+  # Fall back to :file when development mail gems are not bundled (e.g. prod image).
+  config.action_mailer.delivery_method = if defined?(LetterOpenerWeb) && (ENV['HEROKU'] || ENV['VAGRANT'] || ENV['REMOTE_DEV'])
+                                           :letter_opener_web
+                                         elsif defined?(LetterOpener)
+                                           :letter_opener
+                                         else
+                                           :file
+                                         end
 
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true

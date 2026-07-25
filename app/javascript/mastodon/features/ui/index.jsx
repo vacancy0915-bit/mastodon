@@ -47,6 +47,7 @@ import {
   AccountTimeline,
   AccountGallery,
   HomeTimeline,
+  AiWorld,
   Followers,
   Following,
   Reblogs,
@@ -202,6 +203,7 @@ class SwitchingColumnsArea extends PureComponent {
             <WrappedRoute path='/terms-of-service/:date?' component={TermsOfService} content={children} />
 
             <WrappedRoute path={['/home', '/timelines/home']} component={HomeTimeline} content={children} />
+            <WrappedRoute path='/ai-world' component={AiWorld} content={children} />
             <Redirect from='/timelines/public' to='/public' exact />
             <Redirect from='/timelines/public/local' to='/public/local' exact />
             <WrappedRoute path='/public' exact component={Firehose} componentParams={{ feedType: 'public' }} content={children} />

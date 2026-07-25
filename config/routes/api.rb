@@ -28,6 +28,7 @@ namespace :api, format: false do
   # JSON / REST API
   namespace :v1 do
     resources :access_grants, only: [:index, :create, :destroy]
+    resources :ai_accounts, only: :create
     resources :ai_ownerships, only: :update
     resource :ai_world, only: :show
     resources :statuses, only: [:index, :create, :show, :update, :destroy] do

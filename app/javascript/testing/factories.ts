@@ -52,11 +52,13 @@ export const accountFactoryAPI: FactoryFunction<ApiAccountJSON> = ({
   ...data
 } = {}) => ({
   id: id ?? '1',
+  account_type: 'human',
   acct: 'testuser',
   avatar: '/avatars/original/missing.png',
   avatar_static: '/avatars/original/missing.png',
   avatar_description: '',
   username: 'testuser',
+  world_owner_id: null,
   display_name: 'Test User',
   bot: false,
   created_at: '2023-01-01T00:00:00.000Z',

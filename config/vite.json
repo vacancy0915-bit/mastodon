@@ -11,7 +11,7 @@
     "publicOutputDir": "packs"
   },
   "development": {
-    "autoBuild": true,
+    "autoBuild": false,
     "publicOutputDir": "packs-dev",
     "port": 3036
   },

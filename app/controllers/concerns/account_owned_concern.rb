@@ -34,7 +34,7 @@ module AccountOwnedConcern
   end
 
   def check_account_confirmation
-    not_found if @account.local? && !@account.user_confirmed?
+    not_found if @account.local? && !@account.ai_account? && !@account.user_confirmed?
   end
 
   def check_account_suspension

@@ -34,6 +34,7 @@ interface ApiFeaturePolicyJSON {
 
 // See app/serializers/rest/account_serializer.rb
 export interface BaseApiAccountJSON {
+  account_type: 'human' | 'ai';
   acct: string;
   avatar: string;
   avatar_static: string;
@@ -65,6 +66,7 @@ export interface BaseApiAccountJSON {
   uri: string;
   url?: string;
   username: string;
+  world_owner_id: string | null;
   moved?: ApiAccountJSON;
   suspended?: boolean;
   limited?: boolean;

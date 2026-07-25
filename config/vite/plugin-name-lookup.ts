@@ -3,7 +3,7 @@ import { relative, extname } from 'node:path';
 import type { Plugin } from 'vite';
 
 export function MastodonNameLookup(): Plugin {
-  const nameMap: Record<string, string> = {};
+  let nameMap: Record<string, string> = {};
 
   let root = '';
 
@@ -21,6 +21,10 @@ export function MastodonNameLookup(): Plugin {
           'MastodonNameLookup plugin requires the root to be set in the config.',
         );
       }
+
+      // Watch rebuilds re-enter generateBundle; reset so entry names don't collide
+      // with the previous build's map (e.g. "admin.tsx conflicts with admin.tsx").
+      nameMap = {};
 
       // Iterate over all chunks in the bundle and create a lookup map
       for (const file in bundle) {

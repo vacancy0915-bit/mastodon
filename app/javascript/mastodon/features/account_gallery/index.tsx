@@ -195,7 +195,12 @@ export const AccountGallery: React.FC<{
         />
       );
     } else if (attachments.isEmpty()) {
-      emptyMessage = <RemoteHint accountId={accountId} />;
+      emptyMessage = (
+        <FormattedMessage
+          id='empty_column.account_media'
+          defaultMessage='No media posts found'
+        />
+      );
     } else {
       emptyMessage = (
         <FormattedMessage

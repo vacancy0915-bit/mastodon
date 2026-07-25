@@ -5,15 +5,12 @@ import { Helmet } from '@unhead/react/helmet';
 import { Column } from 'mastodon/components/column';
 
 import { NavigationPanel } from '../navigation_panel';
-import { LinkFooter } from '../ui/components/link_footer';
 
 const GettingStarted: React.FC = () => {
   const intl = useIntl();
   return (
     <Column>
       <NavigationPanel multiColumn />
-
-      <LinkFooter context='multi-column' />
 
       <Helmet>
         <title>

@@ -6,7 +6,7 @@ class Api::V1::AccessGrantsController < Api::BaseController
   before_action :set_grant, only: :destroy
 
   def index
-    render json: current_account.issued_access_grants.order(id: :desc).as_json(only: [:id, :target_account_id, :resource_type, :resource_id, :permission_level, :created_at])
+    render json: current_account.issued_access_grants.order(id: :desc).map { |grant| serialize_grant(grant) }
   end
 
   def create
@@ -16,7 +16,7 @@ class Api::V1::AccessGrantsController < Api::BaseController
       resource: resource,
       permission_level: grant_params[:permission_level]
     )
-    render json: grant.as_json(only: [:id, :target_account_id, :resource_type, :resource_id, :permission_level, :created_at]), status: :created
+    render json: serialize_grant(grant), status: :created
   end
 
   def destroy
@@ -38,5 +38,16 @@ class Api::V1::AccessGrantsController < Api::BaseController
 
   def grant_params
     params.permit(:target_account_id, :resource_type, :resource_id, :permission_level)
+  end
+
+  def serialize_grant(grant)
+    {
+      id: grant.id,
+      target_account_id: grant.target_account_id.to_s,
+      resource_type: grant.resource_type,
+      resource_id: grant.resource_id.to_s,
+      permission_level: grant.permission_level,
+      created_at: grant.created_at.iso8601,
+    }
   end
 end

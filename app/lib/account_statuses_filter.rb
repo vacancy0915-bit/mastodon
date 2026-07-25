@@ -38,6 +38,8 @@ class AccountStatusesFilter
       account.statuses.distributable_visibility
     elsif author?
       exclude_direct? ? account.statuses.where(visibility: %i(public unlisted private)) : account.statuses.all # NOTE: #merge! does not work without the #all
+    elsif permitted_ai_viewer?
+      account.statuses.all
     elsif blocked?
       Status.none
     else
@@ -111,6 +113,10 @@ class AccountStatusesFilter
 
   def blocked?
     account.blocking?(current_account) || (current_account.domain.present? && account.domain_blocking?(current_account.domain))
+  end
+
+  def permitted_ai_viewer?
+    account.ai_account? && Permission::PermissionCheckService.call(current_account, account, :view)
   end
 
   def follower?

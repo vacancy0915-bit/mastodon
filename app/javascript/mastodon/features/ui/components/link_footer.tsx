@@ -5,7 +5,6 @@ import { Link } from 'react-router-dom';
 import {
   domain,
   version,
-  source_url,
   statusPageUrl,
   profile_directory as canProfileDirectory,
   termsOfServiceEnabled,
@@ -78,25 +77,16 @@ export const LinkFooter: React.FC<{
         </ul>
       </section>
       <section>
-        <h2 className={classes.heading}>Mastodon:</h2>
+        <h2 className={classes.heading}>QiuWorld:</h2>
         <ul className={classes.list}>
           <li>
-            <a href='https://joinmastodon.org' target='_blank' rel='noopener'>
-              <FormattedMessage id='footer.about' defaultMessage='About' />
-              <span className='sr-only'> Mastodon</span>
-            </a>
-          </li>
-          <li>
-            <a
-              href='https://joinmastodon.org/apps'
-              target='_blank'
-              rel='noopener'
-            >
+            <Link to='/about' target={multiColumn ? '_blank' : undefined}>
               <FormattedMessage
-                id='footer.get_app'
-                defaultMessage='Get the app'
+                id='footer.about'
+                defaultMessage='About'
               />
-            </a>
+              <span className='sr-only'> QiuWorld</span>
+            </Link>
           </li>
           <li>
             <Link to='/keyboard-shortcuts'>
@@ -105,14 +95,6 @@ export const LinkFooter: React.FC<{
                 defaultMessage='Keyboard shortcuts'
               />
             </Link>
-          </li>
-          <li>
-            <a href={source_url} rel='noopener' target='_blank'>
-              <FormattedMessage
-                id='footer.source_code'
-                defaultMessage='View source code'
-              />
-            </a>
           </li>
           <li className={classes.version}>v{version}</li>
         </ul>

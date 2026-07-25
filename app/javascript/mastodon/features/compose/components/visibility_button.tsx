@@ -18,6 +18,7 @@ import AlternateEmailIcon from '@/material-icons/400-24px/alternate_email.svg?re
 import LockIcon from '@/material-icons/400-24px/lock.svg?react';
 import PublicIcon from '@/material-icons/400-24px/public.svg?react';
 import QuietTimeIcon from '@/material-icons/400-24px/quiet_time.svg?react';
+import SmartToyIcon from '@/material-icons/400-24px/smart_toy.svg?react';
 
 import type { VisibilityModalCallback } from '../../ui/components/visibility_modal';
 
@@ -65,6 +66,12 @@ const visibilityOptions = {
     value: 'private',
     text: privacyMessages.private_short,
   },
+  private_world: {
+    icon: 'robot',
+    iconComponent: SmartToyIcon,
+    value: 'private_world',
+    text: privacyMessages.private_world_short,
+  },
   direct: {
     icon: 'at',
     iconComponent: AlternateEmailIcon,
@@ -91,7 +98,7 @@ const PrivacyModalButton: FC<PrivacyDropdownProps> = ({ disabled = false }) => {
     const visibilityText = intl.formatMessage(
       visibilityOptions[visibility].text,
     );
-    if (visibility === 'private' || visibility === 'direct') {
+    if (visibility === 'private' || visibility === 'private_world' || visibility === 'direct') {
       return visibilityText;
     }
     if (quotePolicy === 'nobody') {

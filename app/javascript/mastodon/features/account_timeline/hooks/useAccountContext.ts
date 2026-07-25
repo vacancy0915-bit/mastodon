@@ -2,10 +2,13 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 
+import { useAccount } from '@/mastodon/hooks/useAccount';
 import { useStorageState } from '@/mastodon/hooks/useStorage';
 
 interface AccountTimelineContextValue {
@@ -32,6 +35,7 @@ export function useAccountContext() {
 }
 
 export const useAccountContextValue = (accountId?: string | null) => {
+  const account = useAccount(accountId);
   const storageOptions = {
     type: 'local',
     prefix: 'account-filters',
@@ -44,10 +48,22 @@ export const useAccountContextValue = (accountId?: string | null) => {
   );
 
   const [replies, setReplies] = useStorageState<boolean>(
-    'replies',
+    `replies-${accountId ?? 'unknown'}`,
     false,
     storageOptions,
   );
+  const initializedAccountId = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (
+      accountId &&
+      account?.get('account_type') === 'ai' &&
+      initializedAccountId.current !== accountId
+    ) {
+      initializedAccountId.current = accountId;
+      setReplies(true);
+    }
+  }, [account, accountId, setReplies]);
 
   const handleSetBoosts = useCallback(
     (value: boolean) => {

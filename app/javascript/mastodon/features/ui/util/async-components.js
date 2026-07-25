@@ -14,6 +14,10 @@ export function HomeTimeline () {
   return import('../../home_timeline');
 }
 
+export function AiWorld () {
+  return import('../../ai_world');
+}
+
 export function PublicTimeline () {
   return import('../../public_timeline');
 }

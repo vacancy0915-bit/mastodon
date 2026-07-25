@@ -10,6 +10,7 @@ import AlternateEmailIcon from '@/material-icons/400-24px/alternate_email.svg?re
 import LockIcon from '@/material-icons/400-24px/lock.svg?react';
 import PublicIcon from '@/material-icons/400-24px/public.svg?react';
 import QuietTimeIcon from '@/material-icons/400-24px/quiet_time.svg?react';
+import SmartToyIcon from '@/material-icons/400-24px/smart_toy.svg?react';
 import { DropdownSelector } from 'mastodon/components/dropdown_selector';
 import { Icon } from 'mastodon/components/icon';
 
@@ -32,6 +33,14 @@ export const messages = defineMessages({
   private_long: {
     id: 'privacy.private.long',
     defaultMessage: 'Only your followers',
+  },
+  private_world_short: {
+    id: 'privacy.private_world.short',
+    defaultMessage: 'Private world',
+  },
+  private_world_long: {
+    id: 'privacy.private_world.long',
+    defaultMessage: 'Only you, your AI accounts, and people you authorize',
   },
   direct_short: {
     id: 'privacy.direct.short',
@@ -123,6 +132,13 @@ const PrivacyDropdown: React.FC<PrivacyDropdownProps> = ({
       value: 'private',
       text: intl.formatMessage(messages.private_short),
       meta: intl.formatMessage(messages.private_long),
+    },
+    {
+      icon: 'robot',
+      iconComponent: SmartToyIcon,
+      value: 'private_world',
+      text: intl.formatMessage(messages.private_world_short),
+      meta: intl.formatMessage(messages.private_world_long),
     },
   ];
 

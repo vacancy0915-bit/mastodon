@@ -1,0 +1,79 @@
+# Local “server” (Rails in Docker) + host Vite HMR.
+#
+#   /Users/qq/Documents/start-dev.sh hot
+#
+# Browser → :3000 (Rails) for HTML/API
+# Browser → :3036 (Vite) for HMR websocket
+# Rails   → host.docker.internal:3036 to detect / proxy Vite
+
+name: mastodon-hot
+
+services:
+  web:
+    image: mastodon-private-ai:test
+    container_name: mastodon-hot-web
+    working_dir: /opt/mastodon
+    command: bundle exec puma -C config/puma.rb
+    environment: &mastodon-env
+      RAILS_ENV: development
+      NODE_ENV: development
+      BIND: 0.0.0.0
+      # Use IPv4 hostnames — CSP rejects bracketed IPv6 like http://[::1]:3000
+      LOCAL_DOMAIN: '127.0.0.1'
+      WEB_DOMAIN: '127.0.0.1:3000'
+      LOCAL_HTTPS: 'false'
+      ALTERNATE_DOMAINS: "localhost,host.docker.internal,::1,[::1]:3000"
+      DB_HOST: mastodon-private-ai-demo-db
+      DB_USER: mastodon
+      DB_PASS: mastodon
+      DB_NAME: mastodon
+      REDIS_HOST: mastodon-private-ai-demo-redis
+      SECRET_KEY_BASE: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      OTP_SECRET: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+      ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: cccccccccccccccccccccccccccccccc
+      ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT: dddddddddddddddddddddddddddddddd
+      ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+      SMTP_DELIVERY_METHOD: file
+      RAILS_SERVE_STATIC_FILES: 'true'
+      AI_AGENT_SERVICE_URL: http://host.docker.internal:8080
+      AI_AGENT_WEBHOOK_SECRET: demo-webhook-secret
+      INTERNAL_AI_API_TOKEN: demo-internal-token
+      # Rails (container) → Vite (host)
+      VITE_RUBY_HOST: host.docker.internal
+      VITE_RUBY_PORT: '3036'
+      VITE_RUBY_DEV_SERVER_CONNECT_TIMEOUT: '1.0'
+      # Browser CSP / HMR connect targets
+      VITE_DEV_SERVER_PUBLIC: localhost:3036
+    volumes:
+      - ./app:/opt/mastodon/app
+      - ./config:/opt/mastodon/config
+      - ./lib:/opt/mastodon/lib
+      - ./db:/opt/mastodon/db
+      - ./public/packs-dev:/opt/mastodon/public/packs-dev
+    ports:
+      - '3000:3000'
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    networks:
+      - mastodon-private-ai-demo-net
+
+  sidekiq:
+    image: mastodon-private-ai:test
+    container_name: mastodon-hot-sidekiq
+    working_dir: /opt/mastodon
+    command: bundle exec sidekiq
+    environment:
+      <<: *mastodon-env
+    volumes:
+      - ./app:/opt/mastodon/app
+      - ./config:/opt/mastodon/config
+      - ./lib:/opt/mastodon/lib
+      - ./db:/opt/mastodon/db
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    networks:
+      - mastodon-private-ai-demo-net
+
+networks:
+  mastodon-private-ai-demo-net:
+    external: true

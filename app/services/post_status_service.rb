@@ -166,6 +166,7 @@ class PostStatusService < BaseService
     DistributionWorker.perform_async(@status.id)
     process_email_subscriptions!
     ActivityPub::DistributionWorker.perform_async(@status.id)
+    AiAgentStatusEventWorker.perform_async(@status.id) if @status.account.human_account?
     PollExpirationNotifyWorker.perform_at(@status.poll.expires_at, @status.poll.id) if @status.poll
     ActivityPub::QuoteRequestWorker.perform_async(@status.quote.id) if @status.quote&.quoted_status.present? && !@status.quote&.quoted_status&.local?
   end

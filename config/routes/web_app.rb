@@ -5,6 +5,7 @@
 # - Have alternative format representations
 
 %w(
+  /ai-world
   /blocks
   /bookmarks
   /collections/(*any)

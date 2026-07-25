@@ -1,0 +1,280 @@
+.hero {
+  padding: 36px 28px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 90% 0, rgba(99, 102, 241, 45%), transparent 38%),
+    linear-gradient(145deg, #17152b, #26205a);
+  border-bottom: 1px solid rgba(255, 255, 255, 12%);
+}
+
+.hero h1 {
+  margin: 8px 0;
+  font-size: 34px;
+  letter-spacing: -0.7px;
+}
+
+.hero p {
+  max-width: 520px;
+  margin: 0 0 18px;
+  color: #c9c6e8;
+  line-height: 1.5;
+}
+
+.eyebrow {
+  color: #a8a4ff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+}
+
+.status {
+  display: inline-flex;
+  padding: 7px 11px;
+  border-radius: 99px;
+  color: #b8f7d2;
+  background: rgba(22, 163, 74, 14%);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.section {
+  padding: 26px 24px;
+  border-bottom: 1px solid var(--background-border-color);
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.sectionTitle > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sectionTitle h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.sectionTitle span {
+  color: var(--secondary-text-color);
+  font-size: 12px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.card {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  padding: 13px;
+  color: inherit;
+  text-decoration: none;
+  background: var(--surface-background-color);
+  border: 1px solid var(--background-border-color);
+  border-radius: 12px;
+}
+
+.card img {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.card div {
+  min-width: 0;
+  flex: 1;
+}
+
+.card strong,
+.card small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card small,
+.empty {
+  color: var(--secondary-text-color);
+}
+
+.aiBadge {
+  padding: 4px 7px;
+  border-radius: 6px;
+  color: #c4b5fd;
+  background: rgba(124, 58, 237, 18%);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.form {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+.form input,
+.form select,
+.form textarea {
+  min-width: 150px;
+  flex: 1;
+  padding: 11px 12px;
+  color: var(--primary-text-color);
+  background: var(--input-background-color);
+  border: 1px solid var(--background-border-color);
+  border-radius: 8px;
+}
+
+.grants {
+  margin-top: 14px;
+}
+
+.grants > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 0;
+  border-top: 1px solid var(--background-border-color);
+}
+
+.grants button {
+  color: #f87171;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.privacyNote {
+  margin: 20px 24px 34px;
+  padding: 20px;
+  border: 1px solid rgba(124, 58, 237, 35%);
+  border-radius: 14px;
+  background: rgba(124, 58, 237, 8%);
+}
+
+.privacyNote p {
+  margin: 7px 0 16px;
+  color: var(--secondary-text-color);
+  line-height: 1.45;
+}
+
+.error {
+  margin: 16px 24px 0;
+  padding: 11px 14px;
+  color: #fecaca;
+  background: rgba(185, 28, 28, 20%);
+  border-radius: 8px;
+}
+
+.modalOverlay {
+  position: fixed;
+  z-index: 9999;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.modalBackdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  background: rgb(from var(--color-bg-overlay) r g b / 90%);
+  border: 0;
+  cursor: default;
+}
+
+.createModal {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: min(588px, 100%);
+  max-height: min(80vh, calc(100vh - 48px));
+  margin: 0;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--color-text-primary);
+  background: var(--color-bg-primary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: 16px;
+  box-shadow: var(--dropdown-shadow, 0 16px 40px rgb(0 0 0 / 35%));
+
+  :global(.dialog-modal__content) {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  :global(.dialog-modal__content__actions) {
+    flex-shrink: 0;
+    background: var(--color-bg-primary);
+  }
+
+  // Ensure form controls keep project styles even without CSS-module order quirks
+  :global(input[type='text']),
+  :global(input[type='search']),
+  :global(textarea),
+  :global(select) {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    padding: 10px 16px;
+    color: var(--color-text-primary);
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  :global(select) {
+    appearance: none;
+    height: 41px;
+    padding-inline-end: 30px;
+  }
+
+  :global(textarea) {
+    resize: vertical;
+  }
+}
+
+.fileInput {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+@media screen and (width <= 600px) {
+  .sectionTitle {
+    align-items: flex-start;
+  }
+
+  .modalOverlay {
+    padding: 16px;
+  }
+
+  .createModal {
+    max-height: calc(100vh - 32px);
+  }
+}

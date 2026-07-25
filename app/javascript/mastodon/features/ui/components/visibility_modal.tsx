@@ -21,6 +21,7 @@ import CloseIcon from '@/material-icons/400-24px/close.svg?react';
 import LockIcon from '@/material-icons/400-24px/lock.svg?react';
 import PublicIcon from '@/material-icons/400-24px/public.svg?react';
 import QuietTimeIcon from '@/material-icons/400-24px/quiet_time.svg?react';
+import SmartToyIcon from '@/material-icons/400-24px/smart_toy.svg?react';
 
 import type { BaseConfirmationModalProps } from './confirmation_modals/confirmation_modal';
 
@@ -73,7 +74,11 @@ const selectStatusPolicy = createAppSelector(
     const visibility = status.get('visibility') as StatusVisibility;
 
     // If the status is private or direct, it cannot be quoted by anyone.
-    if (visibility === 'private' || visibility === 'direct') {
+    if (
+      visibility === 'private' ||
+      visibility === 'private_world' ||
+      visibility === 'direct'
+    ) {
       return 'nobody';
     }
 
@@ -128,7 +133,7 @@ export const VisibilityModal: FC<VisibilityModalProps> = forwardRef(
 
     const disableVisibility = !!statusId;
     const disableQuotePolicy =
-      visibility === 'private' || visibility === 'direct';
+      visibility === 'private' || visibility === 'private_world' || visibility === 'direct';
     const disablePublicVisibilities = useAppSelector(
       selectDisablePublicVisibilities,
     );
@@ -138,6 +143,13 @@ export const VisibilityModal: FC<VisibilityModalProps> = forwardRef(
 
     const visibilityItems = useMemo<SelectItem<StatusVisibility>[]>(() => {
       const items: SelectItem<StatusVisibility>[] = [
+        {
+          value: 'private_world',
+          text: intl.formatMessage(privacyMessages.private_world_short),
+          meta: intl.formatMessage(privacyMessages.private_world_long),
+          icon: 'robot',
+          iconComponent: SmartToyIcon,
+        },
         {
           value: 'private',
           text: intl.formatMessage(privacyMessages.private_short),
@@ -374,7 +386,7 @@ const QuotePolicyHelper: FC<
     );
   }
 
-  if (visibility === 'private') {
+  if (visibility === 'private' || visibility === 'private_world') {
     hintText = (
       <FormattedMessage
         id='visibility_modal.helper.private_quoting'

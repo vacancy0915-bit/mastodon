@@ -67,6 +67,7 @@ export type AccountShapeFull = Omit<
 export type Account = RecordOf<AccountShape>;
 
 export const accountDefaultValues: AccountShape = {
+  account_type: 'human',
   acct: '',
   avatar: '',
   avatar_static: '',
@@ -102,6 +103,7 @@ export const accountDefaultValues: AccountShape = {
   uri: '',
   url: '',
   username: '',
+  world_owner_id: null,
   followers_count: 0,
   following_count: 0,
   statuses_count: 0,

@@ -100,15 +100,25 @@ export const config: UserConfigFnPromise = async ({ mode, command }) => {
       },
     },
     server: {
+      host: '0.0.0.0',
+      // Allow Rails-in-Docker to probe Vite via Host: host.docker.internal
+      // (Vite otherwise returns 403 and Rails falls back to a broken autoBuild).
+      allowedHosts: [
+        'localhost',
+        '127.0.0.1',
+        'host.docker.internal',
+        '::1',
+      ],
       headers: {
         // This is needed in dev environment because we load the worker from `/dev-sw/dev-sw.js`,
         // but it needs to be scoped to the whole domain
         'Service-Worker-Allowed': '/',
       },
       hmr: {
-        // Forcing the protocol to be insecure helps if you are proxying your dev server with SSL,
-        // because Vite still tries to connect to localhost.
+        // Browser connects to host Vite; Rails proxies /packs-dev from the container.
         protocol: 'ws',
+        host: 'localhost',
+        clientPort: 3036,
       },
       port: 3036,
     },

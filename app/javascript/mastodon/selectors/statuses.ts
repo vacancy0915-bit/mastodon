@@ -92,7 +92,8 @@ export const selectStatusConditions = createAppSelector(
       !!status && ['public', 'unlisted'].includes(status.visibility);
     const isMine = status?.account === userId;
     const isMineAndPrivate =
-      userId === status?.account && status.visibility === 'private';
+      userId === status?.account &&
+      ['private', 'private_world'].includes(status.visibility);
     const quoteApproval = status?.quote_approval?.current_user;
     return {
       isPublic,
@@ -103,7 +104,8 @@ export const selectStatusConditions = createAppSelector(
       isQuoted: !!status && !!userId && quotedAccountId === userId,
       isNotDirect: !!status && status.visibility !== 'direct',
       isPrivateReblog:
-        userId === status?.account && status.visibility === 'private',
+        userId === status?.account &&
+        ['private', 'private_world'].includes(status.visibility),
       isBoosted: status?.reblogged ?? false,
       isBoostingAllowed: isPublic || isMineAndPrivate,
       isQuoteAutomaticallyAccepted:

@@ -99,7 +99,7 @@ class Api::V1::AccountsController < Api::BaseController
   end
 
   def check_account_confirmation
-    raise(ActiveRecord::RecordNotFound) if @account.local? && !@account.user_confirmed?
+    raise(ActiveRecord::RecordNotFound) if @account.local? && !@account.ai_account? && !@account.user_confirmed?
   end
 
   def check_accounts_limit
