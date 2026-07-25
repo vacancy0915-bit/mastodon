@@ -1,10 +1,13 @@
 # This file is designed for production server deployment, not local development work
 # For a containerized local dev environment, see: https://github.com/mastodon/mastodon/blob/main/docs/DEVELOPMENT.md#docker
+#
+# China note: Docker Hub is often unreachable. We pull official images via a mirror.
+# If this mirror fails, try another and replace the prefix below everywhere.
 
 services:
   db:
     restart: always
-    image: postgres:14-alpine
+    image: docker.m.daocloud.io/library/postgres:14-alpine
     shm_size: 256mb
     networks:
       - internal_network
@@ -17,7 +20,7 @@ services:
 
   redis:
     restart: always
-    image: redis:7-alpine
+    image: docker.m.daocloud.io/library/redis:7-alpine
     networks:
       - internal_network
     healthcheck:
@@ -46,7 +49,7 @@ services:
   #   healthcheck:
   #      test: ["CMD-SHELL", "curl --silent --fail localhost:9200/_cluster/health || exit 1"]
   #   volumes:
-  #      - ./elasticsearch:/usr/share/elasticsearch/data
+  #     - ./elasticsearch:/usr/share/elasticsearch/data
   #   ulimits:
   #     memlock:
   #       soft: -1
@@ -65,10 +68,13 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      pull: false
       cache_from:
         - mastodon-custom:latest
       args:
         BUILDKIT_INLINE_CACHE: 1
+        # Pull ruby/node via China-reachable mirror instead of registry-1.docker.io
+        BASE_REGISTRY: docker.m.daocloud.io/library
     image: mastodon-custom:latest
     # Never try Docker Hub for this local image name
     pull_policy: build
@@ -96,6 +102,9 @@ services:
     build:
       context: .
       dockerfile: ./streaming/Dockerfile
+      pull: false
+      args:
+        BASE_REGISTRY: docker.m.daocloud.io/library
     image: mastodon-streaming-custom:latest
     pull_policy: build
     restart: always
