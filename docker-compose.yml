@@ -69,10 +69,7 @@ services:
       context: .
       dockerfile: Dockerfile
       pull: false
-      cache_from:
-        - mastodon-custom:latest
       args:
-        BUILDKIT_INLINE_CACHE: 1
         # Pull ruby/node via China-reachable mirror instead of registry-1.docker.io
         BASE_REGISTRY: docker.m.daocloud.io/library
     image: mastodon-custom:latest

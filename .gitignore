@@ -82,3 +82,6 @@ storybook-static
 
 # Ignore rspec files
 ai-agent-service/*
+# Prefetched media build sources (see scripts/fetch-media-deps.sh)
+/docker-deps/*.tar.*
+!/docker-deps/.gitkeep
