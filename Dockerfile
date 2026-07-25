@@ -1,4 +1,6 @@
-# syntax=docker/dockerfile:1.18
+# NOTE: Do NOT use `# syntax=docker/dockerfile:1.18` on servers that cannot
+# reach Docker Hub — BuildKit would try to pull docker/dockerfile:1.18 first.
+# Built-in BuildKit frontend is enough for this Dockerfile (cache mounts, etc.).
 
 # This file is designed for production server deployment, not local development work
 # For a containerized local dev environment, see: https://github.com/mastodon/mastodon/blob/main/docs/DEVELOPMENT.md#docker
