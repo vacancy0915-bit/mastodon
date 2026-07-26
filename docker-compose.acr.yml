@@ -1,0 +1,18 @@
+# Use with the base compose file to pull prebuilt images from Aliyun ACR:
+#   docker compose -f docker-compose.yml -f docker-compose.acr.yml pull
+#   docker compose -f docker-compose.yml -f docker-compose.acr.yml up -d --no-build
+#
+# Requires .env.images (see .env.images.example) or export the variables below.
+
+services:
+  web:
+    image: ${ALIYUN_IMAGE_WEB}
+    pull_policy: always
+
+  sidekiq:
+    image: ${ALIYUN_IMAGE_WEB}
+    pull_policy: always
+
+  streaming:
+    image: ${ALIYUN_IMAGE_STREAMING}
+    pull_policy: always

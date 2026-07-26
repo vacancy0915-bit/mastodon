@@ -1,0 +1,221 @@
+# Build custom Mastodon images and push to:
+#   1) GitHub Container Registry (ghcr.io)
+#   2) Aliyun Container Registry (ACR) — for fast pulls from China servers
+#
+# Setup (once):
+#   1. Open 阿里云容器镜像服务 → 创建命名空间 + 仓库 mastodon-custom / mastodon-streaming-custom
+#   2. GitHub 仓库 → Settings → Secrets and variables → Actions，添加：
+#        ALIYUN_REGISTRY   例: crpi-xxxx.cn-hangzhou.personal.cr.aliyuncs.com
+#        ALIYUN_NAMESPACE  例: wcqqqqq
+#        ALIYUN_USERNAME   例: nick5079718883
+#        ALIYUN_PASSWORD   ACR 登录密码
+#   仓库名默认推送为 mastodon-custom / mastodon-streaming-custom；
+#   若你个人版只有一个仓库 qqq，请改 workflow 里的仓库名，或改用本地 scripts/push-to-acr.sh。
+#   3. Actions → “Build deploy images” → Run workflow
+#
+# Server:
+#   ./scripts/server-pull-acr.sh && docker compose -f docker-compose.yml -f docker-compose.acr.yml up -d --no-build
+
+name: Build deploy images
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Image tag (also always pushes latest)
+        required: false
+        default: latest
+      build_streaming:
+        description: Also build streaming image
+        type: boolean
+        default: true
+      push_ghcr:
+        description: Push to GitHub Container Registry
+        type: boolean
+        default: true
+      push_aliyun:
+        description: Sync push to Aliyun ACR (needs ALIYUN_* secrets)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve image names
+        id: names
+        env:
+          ALIYUN_REGISTRY: ${{ secrets.ALIYUN_REGISTRY }}
+          ALIYUN_NAMESPACE: ${{ secrets.ALIYUN_NAMESPACE }}
+        run: |
+          owner="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
+          echo "ghcr=ghcr.io/${owner}/mastodon-custom" >> "$GITHUB_OUTPUT"
+          if [ -n "$ALIYUN_REGISTRY" ] && [ -n "$ALIYUN_NAMESPACE" ]; then
+            # Personal ACR often has a single repo; use tags latest / sha-...
+            echo "acr=${ALIYUN_REGISTRY}/${ALIYUN_NAMESPACE}/qqq" >> "$GITHUB_OUTPUT"
+            echo "has_acr=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_acr=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Prefetch libvips / ffmpeg sources
+        run: |
+          chmod +x scripts/fetch-media-deps.sh
+          ./scripts/fetch-media-deps.sh
+          ls -lh docker-deps/
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        if: ${{ inputs.push_ghcr }}
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Log in to Aliyun ACR
+        if: ${{ inputs.push_aliyun && steps.names.outputs.has_acr == 'true' }}
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ secrets.ALIYUN_REGISTRY }}
+          username: ${{ secrets.ALIYUN_USERNAME }}
+          password: ${{ secrets.ALIYUN_PASSWORD }}
+
+      - name: Build tag list
+        id: tags
+        run: |
+          tags=""
+          if [ "${{ inputs.push_ghcr }}" = "true" ]; then
+            tags="${tags}${{ steps.names.outputs.ghcr }}:latest"$'\n'
+            tags="${tags}${{ steps.names.outputs.ghcr }}:${{ inputs.tag }}"$'\n'
+            tags="${tags}${{ steps.names.outputs.ghcr }}:sha-${{ github.sha }}"$'\n'
+          fi
+          if [ "${{ inputs.push_aliyun }}" = "true" ] && [ "${{ steps.names.outputs.has_acr }}" = "true" ]; then
+            tags="${tags}${{ steps.names.outputs.acr }}:latest"$'\n'
+            tags="${tags}${{ steps.names.outputs.acr }}:${{ inputs.tag }}"$'\n'
+            tags="${tags}${{ steps.names.outputs.acr }}:sha-${{ github.sha }}"$'\n'
+          fi
+          if [ -z "$tags" ]; then
+            echo "No target registry selected / configured" >&2
+            exit 1
+          fi
+          echo "list<<EOF" >> "$GITHUB_OUTPUT"
+          echo "$tags" >> "$GITHUB_OUTPUT"
+          echo "EOF" >> "$GITHUB_OUTPUT"
+          echo "Will push tags:"
+          echo "$tags"
+
+      - name: Warn if Aliyun sync skipped
+        if: ${{ inputs.push_aliyun && steps.names.outputs.has_acr != 'true' }}
+        run: |
+          echo "::warning::push_aliyun=true but ALIYUN_REGISTRY / ALIYUN_NAMESPACE secrets are missing. Skipping ACR push."
+
+      - name: Build and push web/sidekiq image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.tags.outputs.list }}
+          build-args: |
+            SOURCE_COMMIT=${{ github.sha }}
+          cache-from: type=gha,scope=mastodon-custom-amd64
+          cache-to: type=gha,mode=max,scope=mastodon-custom-amd64
+          provenance: false
+
+  build-streaming:
+    if: ${{ inputs.build_streaming }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve image names
+        id: names
+        env:
+          ALIYUN_REGISTRY: ${{ secrets.ALIYUN_REGISTRY }}
+          ALIYUN_NAMESPACE: ${{ secrets.ALIYUN_NAMESPACE }}
+        run: |
+          owner="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
+          echo "ghcr=ghcr.io/${owner}/mastodon-streaming-custom" >> "$GITHUB_OUTPUT"
+          if [ -n "$ALIYUN_REGISTRY" ] && [ -n "$ALIYUN_NAMESPACE" ]; then
+            # Same personal repo, dedicated tag for streaming
+            echo "acr=${ALIYUN_REGISTRY}/${ALIYUN_NAMESPACE}/qqq" >> "$GITHUB_OUTPUT"
+            echo "acr_tag=streaming" >> "$GITHUB_OUTPUT"
+            echo "has_acr=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_acr=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        if: ${{ inputs.push_ghcr }}
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Log in to Aliyun ACR
+        if: ${{ inputs.push_aliyun && steps.names.outputs.has_acr == 'true' }}
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ secrets.ALIYUN_REGISTRY }}
+          username: ${{ secrets.ALIYUN_USERNAME }}
+          password: ${{ secrets.ALIYUN_PASSWORD }}
+
+      - name: Build tag list
+        id: tags
+        run: |
+          tags=""
+          if [ "${{ inputs.push_ghcr }}" = "true" ]; then
+            tags="${tags}${{ steps.names.outputs.ghcr }}:latest"$'\n'
+            tags="${tags}${{ steps.names.outputs.ghcr }}:${{ inputs.tag }}"$'\n'
+            tags="${tags}${{ steps.names.outputs.ghcr }}:sha-${{ github.sha }}"$'\n'
+          fi
+          if [ "${{ inputs.push_aliyun }}" = "true" ] && [ "${{ steps.names.outputs.has_acr }}" = "true" ]; then
+            acr_tag="${{ steps.names.outputs.acr_tag }}"
+            if [ -z "$acr_tag" ]; then
+              acr_tag="${{ inputs.tag }}"
+            fi
+            tags="${tags}${{ steps.names.outputs.acr }}:${acr_tag}"$'\n'
+            if [ "$acr_tag" = "streaming" ]; then
+              :
+            else
+              tags="${tags}${{ steps.names.outputs.acr }}:latest"$'\n'
+              tags="${tags}${{ steps.names.outputs.acr }}:sha-${{ github.sha }}"$'\n'
+            fi
+          fi
+          if [ -z "$tags" ]; then
+            echo "No target registry selected / configured" >&2
+            exit 1
+          fi
+          echo "list<<EOF" >> "$GITHUB_OUTPUT"
+          echo "$tags" >> "$GITHUB_OUTPUT"
+          echo "EOF" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push streaming image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: streaming/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.tags.outputs.list }}
+          cache-from: type=gha,scope=mastodon-streaming-amd64
+          cache-to: type=gha,mode=max,scope=mastodon-streaming-amd64
+          provenance: false
