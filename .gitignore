@@ -26,6 +26,7 @@
 stats.html
 .env
 .env.production
+.env.images
 node_modules/
 /build/
 
